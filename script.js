@@ -8,6 +8,9 @@ var c = canvas.getContext("2d")
 
 var fall_fast = false
 
+var left = false
+var right = false
+
 var colors = ["#e8800e", "#f3c609", "#cc1948", "#9c2387", "#03a153", "#2f9ec9", "#1d4285"]
 
 var pieces = [
@@ -28,8 +31,10 @@ function drawBlock(x, y, color) {
     c.fillRect(x * cell, y * cell, cell, cell)
 }
 
-var targetDt = 1/2
+var targetDt = 100
+var moveDt = 0.2
 var acc = targetDt
+var accM = 0
 var t0 = 0
 
 function checkCollision(x, y) {
@@ -49,17 +54,36 @@ function checkCollision(x, y) {
     return collide
 }
 
+function rotate() {
+    var new_current = {
+        blocks: current.blocks,
+        color: current.color,
+        pivot: current.pivot,
+        pos: current.pos
+    }
+    new_current.blocks.forEach(block => {
+        var vect = {x: block.x - new_current.pivot.x + 0.5, y: block.y - new_current.pivot.y + 0.5}
+        block.x = -vect.y + new_current.pivot.x - 0.5
+        block.y = vect.x + new_current.pivot.y - 0.5
+    })
+    current = new_current
+}
+
 window.onkeydown = function(e) {
     if (!current) {
         return
     }
     if (e.keyCode == 68 || e.keyCode == 39) {
-        if (!checkCollision(1, 0)) {
+        right = true
+        accM = 0
+        if (!checkCollision(1, 0) && moveDt == 0.2) {
             current.pos.x += 1
         }
     }
     else if (e.keyCode == 65 || e.keyCode == 37) {
-        if (!checkCollision(-1, 0)) {
+        left = true
+        accM = 0
+        if (!checkCollision(-1, 0) && moveDt == 0.2) {
             current.pos.x -= 1
         }
     }
@@ -68,8 +92,19 @@ window.onkeydown = function(e) {
     }
 }
 window.onkeyup = function(e) {
+    if (e.keyCode == 68 || e.keyCode == 39) {
+        right = false
+        moveDt = 0.2
+    }
+    else if (e.keyCode == 65 || e.keyCode == 37) {
+        left = false
+        moveDt = 0.2
+    }
     if (e.keyCode == 83 || e.keyCode == 40) {
         fall_fast = false
+    }
+    if (e.keyCode == 87 || e.keyCode == 38) {
+        rotate()
     }
 }
 
@@ -81,9 +116,12 @@ function animate(t) {
     }
     t0 = t
     acc += dt
+    if (right ^ left) {
+        accM += dt
+    }
     tdt = targetDt
     if (fall_fast) {
-        tdt = 0.1 * targetDt
+        tdt = 0.15 * targetDt
         if (acc > tdt * 2) {
             acc = tdt
         }
@@ -102,13 +140,33 @@ function animate(t) {
             }
         }
     }
+    if (accM > moveDt) {
+        accM -= moveDt
+        if (right && left) {
+            
+        }
+        else if (right && !checkCollision(1, 0)) {
+            current.pos.x += 1
+            moveDt = 0.05
+        }
+        else if (left && !checkCollision(-1, 0)) {
+            current.pos.x -= 1
+            moveDt = 0.05
+        }
+    }
     c.clearRect(0, 0, canvas.width, canvas.height)
     blocks.forEach(block => {
         drawBlock(block.x, block.y, block.color)
     })
     if (!current) {
-        current = pieces[Math.floor(Math.random() * pieces.length)]
-        free = false
+        var piece = pieces[Math.floor(Math.random() * pieces.length)]
+        current = {
+            blocks: piece.blocks,
+            color: piece.color,
+            pivot: piece.pivot,
+            pos: {...piece.pos}
+        }
+        
     }
     else {
         current.blocks.forEach(block => {
