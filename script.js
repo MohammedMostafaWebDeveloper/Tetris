@@ -130,6 +130,33 @@ function rotate() {
     }
 }
 
+function checkRows() {
+    var rows_arr = []
+    for (var i = 0; i < rows; i++) {
+        rows_arr[i] = []
+    }
+    var count = 0
+    blocks.forEach(block => {
+        rows_arr[block.y].push(block)
+    })
+    rows_arr.forEach(row => {
+        if (row.length == cols) {
+            row.forEach(cell => {
+                blocks.splice(blocks.indexOf(cell), 1)
+            })
+        }
+    })
+    for (var i = 0; i < rows; i++) {
+        if (rows_arr[i].length == cols) {
+            blocks.forEach(block => {
+                if (block.y <= i) {
+                    block.y ++
+                }
+            })
+        }
+    }
+}
+
 window.onkeydown = function(e) {
     if (!current) {
         return
@@ -195,6 +222,7 @@ function animate(t) {
                     blocks.push({x: block.x + current.pos.x, y: block.y + current.pos.y, color: current.color})
                 })
                 current = undefined
+                checkRows()
             }
             else {
                 current.pos.y += 1
@@ -220,8 +248,7 @@ function animate(t) {
         drawBlock(block.x, block.y, block.color)
     })
     if (!current) {
-        //var piece = pieces[Math.floor(Math.random() * pieces.length)]
-        var piece = pieces[5]
+        var piece = pieces[Math.floor(Math.random() * places.length)]
         current = {
             blocks: piece.blocks,
             color: piece.color,
