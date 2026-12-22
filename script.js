@@ -31,16 +31,17 @@ function drawBlock(x, y, color) {
     c.fillRect(x * cell, y * cell, cell, cell)
 }
 
-var targetDt = 100
+var targetDt = 0.5
 var moveDt = 0.2
 var acc = targetDt
 var accM = 0
 var t0 = 0
 
-function checkCollision(x, y) {
+function checkCollision(x, y, piece) {
+    var p = piece || current
     var collide = false
-    current.blocks.forEach(block => {
-        var pos = {x: block.x + current.pos.x + x, y: block.y + current.pos.y + y}
+    p.blocks.forEach(block => {
+        var pos = {x: block.x + p.pos.x + x, y: block.y + p.pos.y + y}
         blocks.forEach(cell => {
             if (pos.x == cell.x && pos.y == cell.y) {
                 collide = true
@@ -56,7 +57,7 @@ function checkCollision(x, y) {
 
 function rotate() {
     var new_current = {
-        blocks: current.blocks,
+        blocks: current.blocks.map(block => ({...block})),
         color: current.color,
         pivot: current.pivot,
         pos: current.pos
@@ -66,7 +67,37 @@ function rotate() {
         block.x = -vect.y + new_current.pivot.x - 0.5
         block.y = vect.x + new_current.pivot.y - 0.5
     })
-    current = new_current
+    var valid = true
+    var left_colliding = false
+    var right_colliding = false
+
+    new_current.blocks.forEach(block => {
+        blocks.forEach(cell => {
+            if (block.x + new_current.pos.x == cell.x && block.y + new_current.pos.y == cell.y) {
+                var index = new_current.blocks.indexOf(block)
+                var overlap = current.blocks[index].x - block.x
+                if (overlap < 0) {
+                    right_colliding = true
+                }
+                else if (overlap > 0) {
+                    left_colliding = true
+                }
+                valid = false
+            }
+        })
+    })
+    
+    var x = 1
+    while (vaild == false) {
+        if (!checkCollision(x, 0, new_current)) {
+            new_current.pos.x = 
+        }
+        x++
+    }
+
+    if (valid == true) {
+        current = new_current
+    }
 }
 
 window.onkeydown = function(e) {
@@ -159,7 +190,8 @@ function animate(t) {
         drawBlock(block.x, block.y, block.color)
     })
     if (!current) {
-        var piece = pieces[Math.floor(Math.random() * pieces.length)]
+        //var piece = pieces[Math.floor(Math.random() * pieces.length)]
+        var piece = pieces[5]
         current = {
             blocks: piece.blocks,
             color: piece.color,
