@@ -37,11 +37,10 @@ var acc = targetDt
 var accM = 0
 var t0 = 0
 
-function checkCollision(x, y, piece) {
-    var p = piece || current
+function checkCollision(x, y) {
     var collide = false
-    p.blocks.forEach(block => {
-        var pos = {x: block.x + p.pos.x + x, y: block.y + p.pos.y + y}
+    current.blocks.forEach(block => {
+        var pos = {x: block.x + current.pos.x + x, y: block.y + current.pos.y + y}
         blocks.forEach(cell => {
             if (pos.x == cell.x && pos.y == cell.y) {
                 collide = true
@@ -60,7 +59,7 @@ function rotate() {
         blocks: current.blocks.map(block => ({...block})),
         color: current.color,
         pivot: current.pivot,
-        pos: current.pos
+        pos: {...current.pos}
     }
     new_current.blocks.forEach(block => {
         var vect = {x: block.x - new_current.pivot.x + 0.5, y: block.y - new_current.pivot.y + 0.5}
@@ -72,6 +71,15 @@ function rotate() {
     var right_colliding = false
 
     new_current.blocks.forEach(block => {
+        if (block.x + new_current.pos.x < 0) {
+            left_colliding = true
+            valid = false
+        }
+        else if (block.x + new_current.pos.x >= cols) {
+            right_colliding = true
+            valid = false
+        }
+        
         blocks.forEach(cell => {
             if (block.x + new_current.pos.x == cell.x && block.y + new_current.pos.y == cell.y) {
                 var index = new_current.blocks.indexOf(block)
@@ -87,12 +95,34 @@ function rotate() {
         })
     })
     
-    var x = 1
-    while (vaild == false) {
-        if (!checkCollision(x, 0, new_current)) {
-            new_current.pos.x = 
+    var stop = false
+    while (valid == false && stop == false) {
+        if (left_colliding) {
+            new_current.pos.x ++
         }
-        x++
+        else {
+            new_current.pos.x --
+        }
+        
+        valid = true
+        
+        new_current.blocks.forEach(block => {
+            if (block.x + new_current.pos.x < 0 || block.x + new_current.pos.x >= cols) {
+                stop = true
+                valid = false
+                return
+            }
+            blocks.forEach(cell => {
+                
+                if (block.x + new_current.pos.x == cell.x && block.y + new_current.pos.y == cell.y) {
+                    valid = false
+                    return
+                }
+            })
+            
+        })
+        
+        
     }
 
     if (valid == true) {
