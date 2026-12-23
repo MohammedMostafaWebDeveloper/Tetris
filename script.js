@@ -151,12 +151,17 @@ function checkRows() {
         if (row.length == cols) {
             row.forEach(cell => {
                 blocks[blocks.indexOf(cell)].life -= 0.1
+                clearing_row = true
             })
         }
     })
     for (var i = 0; i < rows; i++) {
         if (rows_arr[i].length == cols) {
-            move_down.push(i)
+            blocks.forEach(block => {
+                if (block.y <= i) {
+                    block.down_count ++
+                }
+            })
         }
     }
 }
@@ -223,7 +228,7 @@ function animate(t) {
         if (current) {
             if (checkCollision(0, 1)) {
                 current.blocks.forEach(block => {
-                    blocks.push({x: block.x + current.pos.x, y: block.y + current.pos.y, color: current.color, life: 1})
+                    blocks.push({x: block.x + current.pos.x, y: block.y + current.pos.y, color: current.color, life: 1, down_count: 0})
                 })
                 current = undefined
                 checkRows()
@@ -260,17 +265,20 @@ function animate(t) {
         else {
             if (go_down) {
                 
-                move_down.forEach(row => {
-                    if (block.y <= row) {
-                        block.y += 3 * dt
-                    }
-                })
+                if (block.down_count >= 10 * dt) {
+                    block.y += 10 * dt
+                    block.down_count -= 10 * dt
+                }
+                else {
+                    block.y = Math.round(block.y + block.down_count)
+                    block.down_count = 0
+                }
             }
             if (block.life < 1) {
-                block.life -= 3 * dt
+                block.life -= 5 * dt
             }
             
-            drawBlock(block.x, block.y, block.color, block.life)
+            drawBlock(block.x, block.y, block.color, Math.max(block.life, 0))
         }
         
     })
@@ -280,9 +288,10 @@ function animate(t) {
     })
 
     down_count += (3 * dt)
-    if (down_count >= 1) {
+    if (down_count >= 1 && go_down) {
         go_down = false
         move_down = []
+        clearing_row = false
         blocks.forEach(block => {
             block.y = Math.round(block.y)
         })
@@ -297,7 +306,7 @@ function animate(t) {
         }
         
     }
-    else {
+    else if (current) {
         current.blocks.forEach(block => {
             drawBlock(block.x + current.pos.x, block.y + current.pos.y, current.color)
         })
