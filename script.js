@@ -11,6 +11,12 @@ var fall_fast = false
 var left = false
 var right = false
 
+var clearing_row = false
+
+var move_down = []
+var go_down = false
+var down_count = 0
+
 var colors = ["#e8800e", "#f3c609", "#cc1948", "#9c2387", "#03a153", "#2f9ec9", "#1d4285"]
 
 var pieces = [
@@ -26,9 +32,11 @@ var pieces = [
 var blocks = []
 var current = undefined
 
-function drawBlock(x, y, color) {
+function drawBlock(x, y, color, alpha) {
+    c.globalAlpha = alpha
     c.fillStyle = color
     c.fillRect(x * cell, y * cell, cell, cell)
+    c.globalAlpha = 1
 }
 
 var targetDt = 0.5
@@ -142,17 +150,13 @@ function checkRows() {
     rows_arr.forEach(row => {
         if (row.length == cols) {
             row.forEach(cell => {
-                blocks.splice(blocks.indexOf(cell), 1)
+                blocks[blocks.indexOf(cell)].life -= 0.1
             })
         }
     })
     for (var i = 0; i < rows; i++) {
         if (rows_arr[i].length == cols) {
-            blocks.forEach(block => {
-                if (block.y <= i) {
-                    block.y ++
-                }
-            })
+            move_down.push(i)
         }
     }
 }
@@ -209,7 +213,7 @@ function animate(t) {
     }
     tdt = targetDt
     if (fall_fast) {
-        tdt = 0.15 * targetDt
+        tdt = 0.1 * targetDt
         if (acc > tdt * 2) {
             acc = tdt
         }
@@ -219,7 +223,7 @@ function animate(t) {
         if (current) {
             if (checkCollision(0, 1)) {
                 current.blocks.forEach(block => {
-                    blocks.push({x: block.x + current.pos.x, y: block.y + current.pos.y, color: current.color})
+                    blocks.push({x: block.x + current.pos.x, y: block.y + current.pos.y, color: current.color, life: 1})
                 })
                 current = undefined
                 checkRows()
@@ -244,11 +248,47 @@ function animate(t) {
         }
     }
     c.clearRect(0, 0, canvas.width, canvas.height)
+    
+    var remove_list = []
+
     blocks.forEach(block => {
-        drawBlock(block.x, block.y, block.color)
+        if (block.life <= 0) {
+            remove_list.push(blocks.indexOf(block))
+            go_down = true
+            down_count = 0
+        }
+        else {
+            if (go_down) {
+                
+                move_down.forEach(row => {
+                    if (block.y <= row) {
+                        block.y += 3 * dt
+                    }
+                })
+            }
+            if (block.life < 1) {
+                block.life -= 3 * dt
+            }
+            
+            drawBlock(block.x, block.y, block.color, block.life)
+        }
+        
     })
-    if (!current) {
-        var piece = pieces[Math.floor(Math.random() * places.length)]
+    remove_list.reverse()
+    remove_list.forEach(i => {
+        blocks.splice(i, 1)
+    })
+
+    down_count += (3 * dt)
+    if (down_count >= 1) {
+        go_down = false
+        move_down = []
+        blocks.forEach(block => {
+            block.y = Math.round(block.y)
+        })
+    }
+    if (!current && !clearing_row) {
+        var piece = pieces[Math.floor(Math.random() * pieces.length)]
         current = {
             blocks: piece.blocks,
             color: piece.color,
