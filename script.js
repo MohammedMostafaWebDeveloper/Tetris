@@ -32,6 +32,8 @@ var colors = ["#e8800e", "#f3c609", "#cc1948", "#9c2387", "#03a153", "#2f9ec9", 
 
 var next = []
 
+var started = false
+
 var pieces = [
     {blocks: [{x: 0, y: 1}, {x: 1, y: 1}, {x: 2, y: 1}, {x: 2, y: 0}], color: colors[0], pivot: {x: 1.5, y: 1.5}, pos: {x: 3, y: 0}},
     {blocks: [{x: 0, y: 0}, {x: 0, y: 1}, {x: 1, y: 0}, {x: 1, y: 1}], color: colors[1], pivot: {x: 1, y: 1}, pos: {x: 4, y: 0}},
@@ -44,6 +46,13 @@ var pieces = [
 
 var blocks = []
 var current = undefined
+
+document.querySelector("#play").addEventListener("click", () => {
+    document.querySelector("#tools").style.opacity = "0"
+    setTimeout(() => {
+        started = true
+    }, 1000)
+})
 
 function drawBlock(x, y, color, alpha, cctx) {
     var ctx = cctx || c
@@ -233,6 +242,10 @@ window.onkeyup = function(e) {
 
 function animate(t) {
     requestAnimationFrame(animate)
+    if (!started) {
+        
+        return
+    }
     var dt = (t - t0) / 1000
     if (isNaN(dt) || dt > 0.1) {
         dt = 0
