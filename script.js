@@ -17,6 +17,12 @@ var move_down = []
 var go_down = false
 var down_count = 0
 
+var scores = [0, 40, 100, 300, 1200]
+
+var score = 0
+var difficulty = 1
+var rows_cleared = 0
+
 var colors = ["#e8800e", "#f3c609", "#cc1948", "#9c2387", "#03a153", "#2f9ec9", "#1d4285"]
 
 var pieces = [
@@ -159,8 +165,11 @@ function checkRows() {
             })
         }
     })
+    var row_count = 0
     for (var i = 0; i < rows; i++) {
         if (rows_arr[i].length == cols) {
+            row_count ++
+            rows_cleared ++
             blocks.forEach(block => {
                 if (block.y <= i) {
                     block.down_count ++
@@ -168,6 +177,11 @@ function checkRows() {
             })
         }
     }
+    score += scores[row_count] * difficulty
+    if (rows_cleared > difficulty * 10) {
+        difficulty ++
+    }
+    
 }
 
 window.onkeydown = function(e) {
@@ -220,9 +234,10 @@ function animate(t) {
     if (right ^ left) {
         accM += dt
     }
-    tdt = targetDt
+    tdt = targetDt / Math.cbrt(difficulty)
     if (fall_fast) {
-        tdt = 0.1 * targetDt
+        score += 0.5
+        tdt = (0.08 * targetDt)
         if (acc > tdt * 2) {
             acc = tdt
         }
@@ -316,5 +331,8 @@ function animate(t) {
         })
         
     }
+    document.querySelector("#score").innerHTML = Math.round(score)
+    document.querySelector("#difficulty").innerHTML = difficulty
+    document.querySelector("#rows").innerHTML = rows_cleared
 }
 animate()
