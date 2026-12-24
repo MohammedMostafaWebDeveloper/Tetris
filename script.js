@@ -6,6 +6,11 @@ canvas.height = cell * rows
 canvas.width = cell * cols
 var c = canvas.getContext("2d")
 
+var next_canvas = document.querySelector("#next")
+next_canvas.width = cell * 5
+next_canvas.height = cell * 8
+var nc = next_canvas.getContext("2d")
+
 var fall_fast = false
 
 var left = false
@@ -25,6 +30,8 @@ var rows_cleared = 0
 
 var colors = ["#e8800e", "#f3c609", "#cc1948", "#9c2387", "#03a153", "#2f9ec9", "#1d4285"]
 
+var next = []
+
 var pieces = [
     {blocks: [{x: 0, y: 1}, {x: 1, y: 1}, {x: 2, y: 1}, {x: 2, y: 0}], color: colors[0], pivot: {x: 1.5, y: 1.5}, pos: {x: 3, y: 0}},
     {blocks: [{x: 0, y: 0}, {x: 0, y: 1}, {x: 1, y: 0}, {x: 1, y: 1}], color: colors[1], pivot: {x: 1, y: 1}, pos: {x: 4, y: 0}},
@@ -38,15 +45,16 @@ var pieces = [
 var blocks = []
 var current = undefined
 
-function drawBlock(x, y, color, alpha) {
-    c.save()
-    c.translate((x + 0.5) * cell, (y + 0.5) * cell)
-    c.scale(1.25 - alpha * 0.25, 1.25 - alpha * 0.25)
-    c.globalAlpha = alpha
-    c.fillStyle = color
-    c.fillRect(-cell / 2, -cell / 2, cell, cell)
-    c.globalAlpha = 1
-    c.restore()
+function drawBlock(x, y, color, alpha, cctx) {
+    var ctx = cctx || c
+    ctx.save()
+    ctx.translate((x + 0.5) * cell, (y + 0.5) * cell)
+    ctx.scale(1.25 - alpha * 0.25, 1.25 - alpha * 0.25)
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = color
+    ctx.fillRect(-cell / 2, -cell / 2, cell, cell)
+    ctx.globalAlpha = 1
+    ctx.restore()
 }
 
 var targetDt = 0.5
@@ -272,6 +280,7 @@ function animate(t) {
         }
     }
     c.clearRect(0, 0, canvas.width, canvas.height)
+    nc.clearRect(0, 0, next_canvas.width, next_canvas.height)
     
     var remove_list = []
 
@@ -307,6 +316,16 @@ function animate(t) {
     })
 
     down_count += (3 * dt)
+
+    while (next.length < 3) {
+        var piece = pieces[Math.floor(Math.random() * pieces.length)]
+        next.push({
+            blocks: piece.blocks,
+            color: piece.color,
+            pivot: piece.pivot,
+            pos: {...piece.pos}
+        })
+    }
     if (down_count >= 1 && go_down) {
         go_down = false
         move_down = []
@@ -316,13 +335,14 @@ function animate(t) {
         })
     }
     if (!current && !clearing_row) {
-        var piece = pieces[Math.floor(Math.random() * pieces.length)]
+        var piece = next[0]
         current = {
             blocks: piece.blocks,
             color: piece.color,
             pivot: piece.pivot,
             pos: {...piece.pos}
         }
+        next.shift()
         
     }
     else if (current) {
@@ -331,6 +351,35 @@ function animate(t) {
         })
         
     }
+
+    for (var i = 0; i < next.length; i++) {
+        var min_x = 3
+        var max_x = 0
+        var min_y = 3
+        var max_y = 0
+        next[i].blocks.forEach(block => {
+            if (block.x < min_x) {
+                min_x = block.x
+            }
+            if (block.x > max_x) {
+                max_x = block.x
+            }
+            if (block.y < min_y) {
+                min_y = block.y
+            }
+            if (block.y > max_y) {
+                max_y = block.y
+            }
+        })
+        var width = max_x - min_x + 1
+        var height = 3 - (max_y - min_y)
+        next[i].blocks.forEach(block => {
+            
+            drawBlock(next_canvas.width / cell / 2 - width / 2 + block.x, i * 2.5 + 1.5 - height / 2 + block.y, next[i].color, 1, nc)
+            
+        })
+    }
+    
     document.querySelector("#score").innerHTML = Math.round(score)
     document.querySelector("#difficulty").innerHTML = difficulty
     document.querySelector("#rows").innerHTML = rows_cleared
