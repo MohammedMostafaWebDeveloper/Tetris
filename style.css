@@ -2,14 +2,54 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: arial;
 }
-canvas{
+body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: row;
+    gap: 30px;
+}
+#game{
     display: block;
     position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
+    border: 10px solid #b8b8b8;
+    border-radius: 10px;
 }
 #background{
+    display: block;
     background-color: #eeeeee;
+}
+#con{
+    position: relative;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#stats{
+    background-color: #eeeeee;
+    border: 10px solid #b8b8b8;
+    width: 200px;
+    border-radius: 10px;
+}
+#stats, #next{
+    background-color: #eeeeee;
+    border: 10px solid #b8b8b8;
+    width: 200px;
+    padding: 10px;
+    border-radius: 20px;
+}
+#stats{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.stat{
+    background-color: #b8b8b8;
+    padding: 5px;
+    text-align: center;
+    border-radius: 10px;
 }

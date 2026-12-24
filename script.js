@@ -1,7 +1,7 @@
 var canvas = document.querySelector("#game")
 var rows = 20
 var cols = 10
-var cell = Math.floor(innerHeight / rows)
+var cell = Math.floor((innerHeight - 50) / rows)
 canvas.height = cell * rows
 canvas.width = cell * cols
 var c = canvas.getContext("2d")

@@ -7,8 +7,25 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <canvas id="background"></canvas>
-    <canvas id="game"></canvas>
+    <div id="left">
+        <div id="stats">
+            <div class="title">Score :</div>
+            <div class="stat" id="score">0</div>
+            <div class="title">Difficulty :</div>
+            <div class="stat" id="difficulty">0</div>
+            <div class="title">Rows Cleared :</div>
+            <div class="stat" id="rows">0</div>
+        </div>
+    </div>
+    <div id="middle">
+        <div id="con">
+            <canvas id="background"></canvas>
+            <canvas id="game"></canvas>
+        </div>
+    </div>
+    <div id="right">
+        <canvas id="next"></canvas>
+    </div>
     <script src="script.js"></script>
     <script src="background.js"></script>
 </body>
