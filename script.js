@@ -33,10 +33,14 @@ var blocks = []
 var current = undefined
 
 function drawBlock(x, y, color, alpha) {
+    c.save()
+    c.translate((x + 0.5) * cell, (y + 0.5) * cell)
+    c.scale(1.25 - alpha * 0.25, 1.25 - alpha * 0.25)
     c.globalAlpha = alpha
     c.fillStyle = color
-    c.fillRect(x * cell, y * cell, cell, cell)
+    c.fillRect(-cell / 2, -cell / 2, cell, cell)
     c.globalAlpha = 1
+    c.restore()
 }
 
 var targetDt = 0.5
