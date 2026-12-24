@@ -190,6 +190,7 @@ function checkRows() {
             blocks.forEach(block => {
                 if (block.y <= i) {
                     block.down_count ++
+                    block.down_blocks ++
                 }
             })
         }
@@ -243,7 +244,6 @@ window.onkeyup = function(e) {
 function animate(t) {
     requestAnimationFrame(animate)
     if (!started) {
-        
         return
     }
     var dt = (t - t0) / 1000
@@ -268,7 +268,7 @@ function animate(t) {
         if (current) {
             if (checkCollision(0, 1)) {
                 current.blocks.forEach(block => {
-                    blocks.push({x: block.x + current.pos.x, y: block.y + current.pos.y, color: current.color, life: 1, down_count: 0})
+                    blocks.push({x: block.x + current.pos.x, y: block.y + current.pos.y, color: current.color, life: 1, down_count: 0, down_blocks: 0})
                 })
                 current = undefined
                 checkRows()
@@ -307,12 +307,13 @@ function animate(t) {
             if (go_down) {
                 
                 if (block.down_count >= 10 * dt) {
-                    block.y += 10 * dt
-                    block.down_count -= 10 * dt
+                    block.y += 10 * dt * block.down_blocks
+                    block.down_count -= 10 * dt * block.down_blocks
                 }
                 else {
                     block.y = Math.round(block.y + block.down_count)
                     block.down_count = 0
+                    block.down_blocks = 0
                 }
             }
             if (block.life < 1) {
@@ -328,7 +329,7 @@ function animate(t) {
         blocks.splice(i, 1)
     })
 
-    down_count += (3 * dt)
+    down_count += (10 * dt)
 
     while (next.length < 3) {
         var piece = pieces[Math.floor(Math.random() * pieces.length)]
@@ -349,12 +350,26 @@ function animate(t) {
     }
     if (!current && !clearing_row) {
         var piece = next[0]
+        
+        piece.blocks.forEach(block => {
+            blocks.forEach(cell => {
+                if (block.x + piece.pos.x == cell.x && block.y + piece.pos.y == cell.y) {
+                    started = false
+                }
+            })
+        })
+
+        if (!started) {
+            return
+        }
+
         current = {
             blocks: piece.blocks,
             color: piece.color,
             pivot: piece.pivot,
             pos: {...piece.pos}
         }
+        
         next.shift()
         
     }
