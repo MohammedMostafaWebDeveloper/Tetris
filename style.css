@@ -53,7 +53,7 @@ body{
     text-align: center;
     border-radius: 10px;
 }
-#tools{
+#tools, #gameover{
     position: absolute;
     width: 100%;
     height: 100%;
@@ -65,6 +65,10 @@ body{
     background-color: #00000088;
     border-radius: 10px;
     transition: 1s;
+}
+#gameover{
+    opacity: 0;
+    pointer-events: none;   
 }
 #play{
     border-radius: 10px;
@@ -91,6 +95,34 @@ body{
     padding: 10px;
     font-size: 18px;
     font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: -50%;
+}
+#menu{
+    background-color: white;
+    font-size: 20px;
+    font-weight: 600;
+    width: 70%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.551);
+    transition: 0.1s;
+    cursor: pointer;
+}
+#menu:active{
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.551);
+    transform: translateY(2px);
+}
+#scores{
+    width: 100%;
+    background-color: #b8b8b8;
+    border-radius: 10px;
+    padding: 10px;
     text-align: center;
-
 }

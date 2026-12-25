@@ -11,6 +11,24 @@ next_canvas.width = cell * 5
 next_canvas.height = cell * 8
 var nc = next_canvas.getContext("2d")
 
+var records = [0, 0, 0, 0, 0]
+
+if (!localStorage.getItem("scores")) {
+    localStorage.setItem("scores", JSON.stringify(records))
+}
+else {
+    records = JSON.parse(localStorage.getItem("scores"))
+}
+
+function showRecords() {
+    document.querySelector("#scores").innerHTML = ""
+    records.forEach(s => {
+        document.querySelector("#scores").innerHTML += `${s}<br>`
+    })
+}
+
+showRecords()
+
 var fall_fast = false
 
 var left = false
@@ -47,11 +65,28 @@ var pieces = [
 var blocks = []
 var current = undefined
 
-document.querySelector("#play").addEventListener("click", () => {
+function play() {
+    blocks = []
+    next = []
+    current = undefined
+    score = 0
+    rows_cleared = 0
+    difficulty = 1
     document.querySelector("#tools").style.opacity = "0"
+    document.querySelector("#tools").style.pointerEvents = "none"
+    document.querySelector("#gameover").style.opacity = "0"
+    document.querySelector("#gameover").style.pointerEvents = "none"
     setTimeout(() => {
         started = true
     }, 1000)
+}
+
+document.querySelector("#menu").addEventListener("click", () => {
+    document.querySelector("#tools").style.opacity = "1"
+    document.querySelector("#tools").style.pointerEvents = "auto"
+    document.querySelector("#gameover").style.opacity = "0"
+    document.querySelector("#gameover").style.pointerEvents = "none"
+    c.clearRect(0, 0, canvas.width, canvas.height)
 })
 
 function drawBlock(x, y, color, alpha, cctx) {
@@ -354,7 +389,15 @@ function animate(t) {
         piece.blocks.forEach(block => {
             blocks.forEach(cell => {
                 if (block.x + piece.pos.x == cell.x && block.y + piece.pos.y == cell.y) {
+                    if (Math.roung(score) > parseInt(records[4])) {
+                        records[4] = Math.round(score)
+                        records.sort((a, b) => b - a)
+                        localStorage.setItem("scores", JSON.stringify(records))
+                        showRecords()
+                    }
                     started = false
+                    document.querySelector("#gameover").style.opacity = "1"
+                    document.querySelector("#gameover").style.pointerEvents = "auto"
                 }
             })
         })

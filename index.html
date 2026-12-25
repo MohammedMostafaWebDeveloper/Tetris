@@ -22,10 +22,18 @@
             <canvas id="background"></canvas>
             <canvas id="game"></canvas>
             <div id="tools">
-                <button id="play">Play</button>
+                <button id="play" onclick="play()">Play</button>
                 <div id="records">
                     Highest Scores
+                    <div id="scores">
+                        100
+                    </div>
                 </div>
+            </div>
+            <div id="gameover">
+                <h1 style="color: white;">Game Over!</h1>
+                <button id="play" onclick="play()">Play Again</button>
+                <button id="menu">Menu</button>
             </div>
         </div>
     </div>
