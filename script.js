@@ -84,6 +84,8 @@ function play() {
     setTimeout(() => {
         started = true
     }, 1000)
+    document.querySelector("#pause").style.opacity = "1"
+    document.querySelector("#pause").style.pointerEvents = "auto"
 }
 
 document.querySelector("#menu").addEventListener("click", () => {
@@ -398,6 +400,8 @@ function animate(t) {
                     started = false
                     document.querySelector("#gameover").style.opacity = "1"
                     document.querySelector("#gameover").style.pointerEvents = "auto"
+                    document.querySelector("#pause").style.opacity = "0"
+                    document.querySelector("#pause").style.pointerEvents = "none"
                 }
             })
         })

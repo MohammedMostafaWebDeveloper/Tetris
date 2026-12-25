@@ -150,12 +150,56 @@ hr{
     background-color: #03a153;
     box-shadow: 0 4px 0 rgba(0, 0, 0, 0.551);
     transition: 0.1s;
+    transition: opacity 1s;
     border: none;
+    opacity: 0;
+    pointer-events: none;
 }
 #pause:active{
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.551);
     transform: translateY(2px);
 }
-#pause img{
+img{
     filter: invert();
+}
+#cover{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    backdrop-filter: blur(3px);
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+}
+#paused{
+    display: flex;
+    background-color: #eeeeee;
+    border: 5px solid #b8b8b8;
+    padding: 15px;
+    border-radius: 15px;
+    gap: 15px;
+}
+#resume, #restart, #home{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 60px;
+    height: 60px;
+    padding: 12px;
+    cursor: pointer;
+    border-radius: 7px;
+    outline: none;
+    background-color: #03a153;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.551);
+    transition: 0.1s;
+    border: none;
+}
+#resume:active, #restart:active, #home:active{
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.551);
+    transform: translateY(2px);
 }
