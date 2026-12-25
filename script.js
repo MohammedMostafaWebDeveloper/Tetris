@@ -331,7 +331,7 @@ function animate(t) {
     if (right ^ left) {
         accM += dt
     }
-    tdt = targetDt / Math.cbrt(difficulty)
+    tdt = targetDt / Math.sqrt(difficulty)
     if (fall_fast) {
         score += 0.5
         tdt = (0.08 * targetDt)
