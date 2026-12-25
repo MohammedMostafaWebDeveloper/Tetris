@@ -22,9 +22,14 @@ else {
 
 function showRecords() {
     document.querySelector("#scores").innerHTML = ""
-    records.forEach(s => {
-        document.querySelector("#scores").innerHTML += `${s}<br>`
-    })
+    for (var i = 0; i < records.length; i++) {
+        if (i == 4) {
+            document.querySelector("#scores").innerHTML += `${records[i]}`
+        }
+        else {
+            document.querySelector("#scores").innerHTML += `${records[i]}<br><hr>`
+        }
+    }
 }
 
 showRecords()
@@ -389,12 +394,7 @@ function animate(t) {
         piece.blocks.forEach(block => {
             blocks.forEach(cell => {
                 if (block.x + piece.pos.x == cell.x && block.y + piece.pos.y == cell.y) {
-                    if (Math.roung(score) > parseInt(records[4])) {
-                        records[4] = Math.round(score)
-                        records.sort((a, b) => b - a)
-                        localStorage.setItem("scores", JSON.stringify(records))
-                        showRecords()
-                    }
+                    
                     started = false
                     document.querySelector("#gameover").style.opacity = "1"
                     document.querySelector("#gameover").style.pointerEvents = "auto"
@@ -403,6 +403,12 @@ function animate(t) {
         })
 
         if (!started) {
+            if (Math.round(score) > parseInt(records[4])) {
+                records[4] = Math.round(score)
+                records.sort((a, b) => b - a)
+                localStorage.setItem("scores", JSON.stringify(records))
+                showRecords()
+            }
             return
         }
 
