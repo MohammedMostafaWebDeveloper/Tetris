@@ -130,3 +130,32 @@ hr{
     border: 1px solid #656565;
     margin: 5px;
 }
+#right{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+#pause{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    cursor: pointer;
+    border-radius: 7px;
+    outline: none;
+    background-color: #03a153;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.551);
+    transition: 0.1s;
+    border: none;
+}
+#pause:active{
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.551);
+    transform: translateY(2px);
+}
+#pause img{
+    filter: invert();
+}
