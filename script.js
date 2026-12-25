@@ -57,6 +57,8 @@ var next = []
 
 var started = false
 
+var paused = false
+
 var pieces = [
     {blocks: [{x: 0, y: 1}, {x: 1, y: 1}, {x: 2, y: 1}, {x: 2, y: 0}], color: colors[0], pivot: {x: 1.5, y: 1.5}, pos: {x: 3, y: 0}},
     {blocks: [{x: 0, y: 0}, {x: 0, y: 1}, {x: 1, y: 0}, {x: 1, y: 1}], color: colors[1], pivot: {x: 1, y: 1}, pos: {x: 4, y: 0}},
@@ -94,6 +96,38 @@ document.querySelector("#menu").addEventListener("click", () => {
     document.querySelector("#gameover").style.opacity = "0"
     document.querySelector("#gameover").style.pointerEvents = "none"
     c.clearRect(0, 0, canvas.width, canvas.height)
+})
+
+document.querySelector("#pause").addEventListener("click", () => {
+    document.querySelector("#cover").style.opacity = "1"
+    document.querySelector("#cover").style.pointerEvents = "auto"
+    paused = true
+})
+document.querySelector("#resume").addEventListener("click", () => {
+    document.querySelector("#cover").style.opacity = "0"
+    document.querySelector("#cover").style.pointerEvents = "none"
+    paused = false
+})
+document.querySelector("#restart").addEventListener("click", () => {
+    document.querySelector("#cover").style.opacity = "0"
+    document.querySelector("#cover").style.pointerEvents = "none"
+    paused = false
+    blocks = []
+    current = undefined 
+    next = []
+    score = 0
+    rows_cleared = 0
+    difficulty = 1
+})
+document.querySelector("#home").addEventListener("click", () => {
+    document.querySelector("#cover").style.opacity = "0"
+    document.querySelector("#cover").style.pointerEvents = "none"
+    document.querySelector("#pause").style.opacity = "0"
+    document.querySelector("#pause").style.pointerEvents = "none"
+    paused = false
+    started = false
+    document.querySelector("#tools").style.opacity = "1"
+    document.querySelector("#tools").style.pointerEvents = "auto"
 })
 
 function drawBlock(x, y, color, alpha, cctx) {
@@ -289,7 +323,7 @@ function animate(t) {
         return
     }
     var dt = (t - t0) / 1000
-    if (isNaN(dt) || dt > 0.1) {
+    if (isNaN(dt) || dt > 0.1 || paused) {
         dt = 0
     }
     t0 = t
